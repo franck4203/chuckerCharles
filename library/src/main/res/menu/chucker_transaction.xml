@@ -43,4 +43,8 @@
         android:visible="false"
         app:showAsAction="ifRoom">
     </item>
+    <item
+        android:id="@+id/map_local"
+        android:title="@string/chucker_map_local"
+        app:showAsAction="never" />
 </menu>

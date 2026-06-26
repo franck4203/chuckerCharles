@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingVertical="@dimen/chucker_base_grid"
+    android:paddingEnd="@dimen/chucker_base_grid">
+
+    <!-- Path (key) -->
+    <TextView
+        android:id="@+id/jsonPath"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="start"
+        android:maxLines="1"
+        android:textColor="@color/chucker_json_key_color"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@id/jsonOverflow"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="address.city" />
+
+    <!-- Value -->
+    <TextView
+        android:id="@+id/jsonValue"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toStartOf="@id/jsonOverflow"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/jsonPath"
+        tools:text="&quot;Paris&quot;" />
+
+    <!-- Overflow menu (⋮) — triggers contextual popup -->
+    <ImageButton
+        android:id="@+id/jsonOverflow"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/chucker_mock_more_options"
+        android:src="@drawable/chucker_ic_overflow"
+        android:tint="@color/chucker_json_elements_color"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

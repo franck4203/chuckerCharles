@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:focusable="true"
+    android:paddingHorizontal="@dimen/chucker_base_grid"
+    android:paddingVertical="@dimen/chucker_base_grid">
+
+    <ImageView
+        android:id="@+id/groupArrow"
+        android:layout_width="@dimen/chucker_doub_grid"
+        android:layout_height="@dimen/chucker_doub_grid"
+        android:contentDescription="@string/chucker_mock_group_expand"
+        android:src="@drawable/chucker_ic_arrow_down"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/groupMethod"
+        android:layout_width="@dimen/chucker_item_size"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingEnd="@dimen/chucker_doub_grid"
+        android:textAppearance="@style/Chucker.TextAppearance.ListItem"
+        app:layout_constraintStart_toEndOf="@id/groupArrow"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="RtlSymmetry"
+        tools:text="GET" />
+
+    <TextView
+        android:id="@+id/groupUrlPattern"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/Chucker.TextAppearance.ListItem"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@id/groupCount"
+        app:layout_constraintStart_toEndOf="@id/groupMethod"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="/api/v1/users" />
+
+    <TextView
+        android:id="@+id/groupCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="11sp"
+        app:layout_constraintBottom_toTopOf="@id/groupActiveName"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="2 versions" />
+
+    <TextView
+        android:id="@+id/groupActiveName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="?android:textColorSecondary"
+        android:textSize="12sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/groupMethod"
+        app:layout_constraintTop_toBottomOf="@id/groupUrlPattern"
+        tools:text="Active: Login v2" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

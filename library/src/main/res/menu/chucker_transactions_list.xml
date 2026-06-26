@@ -38,4 +38,8 @@
         android:icon="@drawable/chucker_ic_delete_white"
         android:title="@string/chucker_clear"
         app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/mock_responses"
+        android:title="@string/chucker_mock_responses"
+        app:showAsAction="never" />
 </menu>

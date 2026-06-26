@@ -23,6 +23,16 @@
             android:parentActivityName="com.chuckerteam.chucker.internal.ui.MainActivity"
             android:theme="@style/Chucker.Theme" />
 
+        <activity
+            android:name="com.chuckerteam.chucker.internal.ui.mock.MockResponseListActivity"
+            android:parentActivityName="com.chuckerteam.chucker.internal.ui.MainActivity"
+            android:theme="@style/Chucker.Theme" />
+
+        <activity
+            android:name="com.chuckerteam.chucker.internal.ui.mock.MockResponseEditActivity"
+            android:parentActivityName="com.chuckerteam.chucker.internal.ui.mock.MockResponseListActivity"
+            android:theme="@style/Chucker.Theme" />
+
         <service
             android:name="com.chuckerteam.chucker.internal.support.ClearDatabaseService"
             android:exported="false"

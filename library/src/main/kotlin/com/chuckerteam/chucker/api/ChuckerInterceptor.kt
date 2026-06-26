@@ -3,6 +3,8 @@ package com.chuckerteam.chucker.api
 import android.content.Context
 import androidx.annotation.VisibleForTesting
 import com.chuckerteam.chucker.internal.data.entity.HttpTransaction
+import com.chuckerteam.chucker.internal.data.entity.MockResponse
+import com.chuckerteam.chucker.internal.data.repository.RepositoryProvider
 import com.chuckerteam.chucker.internal.support.CacheDirectoryProvider
 import com.chuckerteam.chucker.internal.support.PlainTextDecoder
 import com.chuckerteam.chucker.internal.support.RequestProcessor
@@ -10,7 +12,10 @@ import com.chuckerteam.chucker.internal.support.ResponseProcessor
 import com.chuckerteam.chucker.internal.support.addNonBlankPathSegments
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
+import okhttp3.Protocol
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import java.io.IOException
 
 /**
@@ -87,6 +92,20 @@ public class ChuckerInterceptor private constructor(
         if (shouldProcessTheRequest) {
             requestProcessor.process(request, transaction)
         }
+
+        val mock = runCatching {
+            RepositoryProvider.mockResponse().findMatchingMock(request.url.toString(), request.method)
+        }.getOrNull()
+        if (mock != null) {
+            transaction.isMocked = true
+            val mockedResponse = buildMockedResponse(request, mock)
+            return if (shouldProcessTheRequest) {
+                responseProcessor.process(mockedResponse, transaction)
+            } else {
+                mockedResponse
+            }
+        }
+
         val response =
             try {
                 chain.proceed(request)
@@ -100,6 +119,20 @@ public class ChuckerInterceptor private constructor(
         } else {
             response
         }
+    }
+
+    private fun buildMockedResponse(
+        request: okhttp3.Request,
+        mock: MockResponse,
+    ): Response {
+        val body = (mock.responseBody ?: "").toResponseBody(mock.contentType.toMediaTypeOrNull())
+        return Response.Builder()
+            .request(request)
+            .protocol(Protocol.HTTP_1_1)
+            .code(mock.statusCode)
+            .message("Mocked")
+            .body(body)
+            .build()
     }
 
     /**

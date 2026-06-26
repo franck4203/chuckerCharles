@@ -11,6 +11,8 @@ import com.chuckerteam.chucker.internal.data.entity.HttpTransaction
 import com.chuckerteam.chucker.internal.data.entity.HttpTransactionTuple
 import com.chuckerteam.chucker.internal.data.repository.RepositoryProvider
 import com.chuckerteam.chucker.internal.support.NotificationHelper
+import com.chuckerteam.chucker.internal.support.combineLatest
+import com.chuckerteam.chucker.internal.ui.transaction.TransactionListItem
 import kotlinx.coroutines.launch
 
 internal class MainViewModel : ViewModel() {
@@ -29,7 +31,9 @@ internal class MainViewModel : ViewModel() {
      */
     private val mutableIsItemSelected = MutableLiveData(false)
 
-    internal val transactions: LiveData<List<HttpTransactionTuple>> =
+    private val expandedHosts = MutableLiveData<Set<String>>(emptySet())
+
+    private val rawTransactions: LiveData<List<HttpTransactionTuple>> =
         currentFilter.switchMap { searchQuery ->
             with(RepositoryProvider.transaction()) {
                 when {
@@ -39,6 +43,36 @@ internal class MainViewModel : ViewModel() {
                 }
             }
         }
+
+    internal val transactions: LiveData<List<TransactionListItem>> =
+        rawTransactions.combineLatest(expandedHosts) { tuples, expanded ->
+            buildGroupedList(tuples.orEmpty(), expanded.orEmpty())
+        }
+
+    internal fun toggleGroupExpansion(host: String) {
+        val current = expandedHosts.value.orEmpty().toMutableSet()
+        if (host in current) current.remove(host) else current.add(host)
+        expandedHosts.value = current
+    }
+
+    private fun buildGroupedList(
+        tuples: List<HttpTransactionTuple>,
+        expandedHosts: Set<String>,
+    ): List<TransactionListItem> =
+        tuples
+            .groupBy { it.host.orEmpty() }
+            .entries
+            .sortedByDescending { (_, items) -> items.maxOfOrNull { it.requestDate ?: 0L } }
+            .flatMap { (host, items) ->
+                val isExpanded = host in expandedHosts
+                val sortedItems = items.sortedByDescending { it.requestDate }
+                buildList {
+                    add(TransactionListItem.GroupHeader(host = host, count = items.size, isExpanded = isExpanded))
+                    if (isExpanded) {
+                        addAll(sortedItems.map { TransactionListItem.TransactionItem(it) })
+                    }
+                }
+            }
 
     /**
      * LiveData indicating whether any items are currently selected.

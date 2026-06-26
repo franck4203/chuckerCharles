@@ -40,6 +40,7 @@ import com.chuckerteam.chucker.internal.support.shareAsFile
 import com.chuckerteam.chucker.internal.support.showDialog
 import com.chuckerteam.chucker.internal.ui.MainActivity.ExportType.HAR
 import com.chuckerteam.chucker.internal.ui.MainActivity.ExportType.TEXT
+import com.chuckerteam.chucker.internal.ui.mock.MockResponseListActivity
 import com.chuckerteam.chucker.internal.ui.transaction.TransactionActivity
 import com.chuckerteam.chucker.internal.ui.transaction.TransactionAdapter
 import com.google.android.material.snackbar.Snackbar
@@ -101,6 +102,9 @@ internal class MainActivity :
                 onTransactionLongClick = { transactionId ->
                     viewModel.startSelection(transactionId)
                 },
+                onGroupClick = { host ->
+                    viewModel.toggleGroupExpansion(host)
+                },
             )
 
         with(mainBinding) {
@@ -122,11 +126,9 @@ internal class MainActivity :
             }
         }
 
-        viewModel.transactions.observe(
-            this,
-        ) { transactionTuples ->
-            transactionsAdapter.submitList(transactionTuples)
-            mainBinding.tutorialGroup.isVisible = transactionTuples.isEmpty()
+        viewModel.transactions.observe(this) { items ->
+            transactionsAdapter.submitList(items)
+            mainBinding.tutorialGroup.isVisible = items.isEmpty()
         }
 
         if (Chucker.showNotifications && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -264,6 +266,11 @@ internal class MainActivity :
 
             R.id.save_har -> {
                 showSaveDialog(HAR)
+                true
+            }
+
+            R.id.mock_responses -> {
+                MockResponseListActivity.start(this)
                 true
             }
 

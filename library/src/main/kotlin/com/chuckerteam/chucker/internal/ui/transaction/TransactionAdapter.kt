@@ -10,114 +10,102 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.chuckerteam.chucker.R
 import com.chuckerteam.chucker.databinding.ChuckerListItemTransactionBinding
+import com.chuckerteam.chucker.databinding.ChuckerListItemTransactionGroupBinding
 import com.chuckerteam.chucker.internal.data.entity.HttpTransaction
 import com.chuckerteam.chucker.internal.data.entity.HttpTransactionTuple
-import com.chuckerteam.chucker.internal.support.TransactionDiffCallback
 import java.text.DateFormat
 import javax.net.ssl.HttpsURLConnection
 
-/**
- * Adapter for displaying a list of [HttpTransactionTuple] items in a RecyclerView.
- * Supports single-tap and long-tap interaction for click and multi-select operations.
- *
- * @param context The application context for resource access.
- * @param onTransactionClick Callback invoked on single click with transaction ID.
- * @param onTransactionLongClick Callback invoked on long click with transaction ID.
- */
 internal class TransactionAdapter internal constructor(
     context: Context,
     private val onTransactionClick: (Long) -> Unit,
     private val onTransactionLongClick: (Long) -> Unit,
-) : ListAdapter<HttpTransactionTuple, TransactionAdapter.TransactionViewHolder>(
-        TransactionDiffCallback,
-    ) {
+    private val onGroupClick: (String) -> Unit,
+) : ListAdapter<TransactionListItem, RecyclerView.ViewHolder>(TransactionListItemDiffCallback) {
+
     private var isSelectionMode = false
     private val selectedTransactionIds = mutableSetOf<Long>()
     private val colorDefault: Int = ContextCompat.getColor(context, R.color.chucker_status_default)
-    private val colorRequested: Int =
-        ContextCompat.getColor(context, R.color.chucker_status_requested)
+    private val colorRequested: Int = ContextCompat.getColor(context, R.color.chucker_status_requested)
     private val colorError: Int = ContextCompat.getColor(context, R.color.chucker_status_error)
     private val color500: Int = ContextCompat.getColor(context, R.color.chucker_status_500)
     private val color400: Int = ContextCompat.getColor(context, R.color.chucker_status_400)
     private val color300: Int = ContextCompat.getColor(context, R.color.chucker_status_300)
-    private val colorSelected =
-        ContextCompat.getColor(context, R.color.chucker_status_multiple_selection)
-
-    /** Fallback background from theme for unselected items */
+    private val colorSelected = ContextCompat.getColor(context, R.color.chucker_status_multiple_selection)
     private val backgroundSelectableAttr =
         TypedValue().also {
             context.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true)
         }
 
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int,
-    ): TransactionViewHolder {
-        val viewBinding =
-            ChuckerListItemTransactionBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false,
-            )
-        return TransactionViewHolder(viewBinding)
+    companion object {
+        private const val VIEW_TYPE_GROUP = 0
+        private const val VIEW_TYPE_TRANSACTION = 1
     }
 
-    override fun onBindViewHolder(
-        holder: TransactionViewHolder,
-        position: Int,
-    ) = holder.bind(getItem(position))
+    override fun getItemViewType(position: Int): Int =
+        when (getItem(position)) {
+            is TransactionListItem.GroupHeader -> VIEW_TYPE_GROUP
+            is TransactionListItem.TransactionItem -> VIEW_TYPE_TRANSACTION
+        }
 
-    /**
-     * Updates the adapter's internal selection mode state.
-     * When enabled, regular taps on items will toggle selection instead of triggering click actions.
-     *
-     * This is typically called from the UI layer (e.g., Activity) in response to
-     * changes in the ViewModel's selection state.
-     *
-     * @param enabled True to enable selection mode, false to disable it.
-     */
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
+        when (viewType) {
+            VIEW_TYPE_GROUP -> GroupHeaderViewHolder(
+                ChuckerListItemTransactionGroupBinding.inflate(
+                    LayoutInflater.from(parent.context), parent, false,
+                ),
+            )
+            else -> TransactionViewHolder(
+                ChuckerListItemTransactionBinding.inflate(
+                    LayoutInflater.from(parent.context), parent, false,
+                ),
+            )
+        }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        when (val item = getItem(position)) {
+            is TransactionListItem.GroupHeader -> (holder as GroupHeaderViewHolder).bind(item)
+            is TransactionListItem.TransactionItem -> (holder as TransactionViewHolder).bind(item.transaction)
+        }
+    }
+
     internal fun setSelectionMode(enabled: Boolean) {
         isSelectionMode = enabled
     }
 
-    /**
-     * Clears all currently selected transaction items and refreshes only the affected rows in the adapter.
-     *
-     * This method ensures that selection highlights are removed without unnecessarily rebinding
-     * unaffected items. It looks up the adapter position of each previously selected transaction ID
-     * and triggers a UI refresh for that specific position.
-     *
-     * Typically called when exiting selection mode or after bulk operations like deletion.
-     */
     internal fun clearSelections() {
         val previouslySelectedIds = selectedTransactionIds.toSet()
         selectedTransactionIds.clear()
-
-        previouslySelectedIds.forEachIndexed { index, id ->
-            val position = currentList.indexOfFirst { it.id == id }
+        previouslySelectedIds.forEach { id ->
+            val position = currentList.indexOfFirst { item ->
+                item is TransactionListItem.TransactionItem && item.transaction.id == id
+            }
             if (position != -1) notifyItemChanged(position)
         }
     }
 
-    /**
-     * Sets the list of selected transaction IDs.
-     *
-     * This is typically used to restore selection state after a configuration change (e.g., screen rotation),
-     * ensuring that the UI reflects the correct selection with proper background highlights.
-     *
-     * Since this affects potentially all items, a full data set refresh is triggered using [notifyDataSetChanged].
-     *
-     * @param ids The list of transaction IDs to mark as selected.
-     */
     @SuppressLint("NotifyDataSetChanged")
     internal fun setSelectedTransactionIds(ids: List<Long>) {
         selectedTransactionIds.clear()
         selectedTransactionIds.addAll(ids)
         notifyDataSetChanged()
+    }
+
+    inner class GroupHeaderViewHolder(
+        private val binding: ChuckerListItemTransactionGroupBinding,
+    ) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(header: TransactionListItem.GroupHeader) {
+            binding.host.text = header.host.ifEmpty { "unknown" }
+            binding.count.text = header.count.toString()
+            binding.arrow.rotation = if (header.isExpanded) 180f else 0f
+            itemView.setOnClickListener { onGroupClick(header.host) }
+        }
     }
 
     inner class TransactionViewHolder(
@@ -147,7 +135,6 @@ internal class TransactionAdapter internal constructor(
         @SuppressLint("SetTextI18n")
         fun bind(transaction: HttpTransactionTuple) {
             transactionId = transaction.id
-
             updateSelectionState(transaction.id)
 
             itemBinding.apply {
@@ -157,6 +144,8 @@ internal class TransactionAdapter internal constructor(
                 timeStart.text = DateFormat.getTimeInstance().format(transaction.requestDate)
 
                 setProtocolImage(if (transaction.isSsl) ProtocolResources.Https() else ProtocolResources.Http())
+
+                mockBadge.isVisible = transaction.isMocked
 
                 if (transaction.status == HttpTransaction.Status.Complete) {
                     code.text = transaction.responseCode.toString()
@@ -176,15 +165,6 @@ internal class TransactionAdapter internal constructor(
             setStatusColor(transaction)
         }
 
-        /**
-         * Toggles the selection state of the given transaction ID.
-         * If the item is already selected, it will be unselected.
-         * If not selected, it will be added to the selection list.
-         *
-         * Triggers a UI update for the current item to reflect the selection change.
-         *
-         * @param id The unique transaction ID to toggle selection for.
-         */
         private fun toggleSelection(id: Long) {
             if (selectedTransactionIds.contains(id)) {
                 selectedTransactionIds.remove(id)
@@ -194,14 +174,6 @@ internal class TransactionAdapter internal constructor(
             notifyItemChanged(adapterPosition)
         }
 
-        /**
-         * Updates the visual appearance of the item based on its selection state.
-         * Applies a highlighted background if selected, or the default background otherwise.
-         *
-         * This should be called during binding to reflect correct UI state.
-         *
-         * @param transactionId The ID of the transaction to check against the selected set.
-         */
         private fun updateSelectionState(transactionId: Long) {
             if (selectedTransactionIds.contains(transactionId)) {
                 itemView.setBackgroundColor(colorSelected)
@@ -248,4 +220,20 @@ private fun ChuckerListItemTransactionBinding.displayGraphQlFields(
         graphqlPath.text = graphQlOperationName
             ?: root.resources.getString(R.string.chucker_graphql_operation_is_empty)
     }
+}
+
+private object TransactionListItemDiffCallback : DiffUtil.ItemCallback<TransactionListItem>() {
+    override fun areItemsTheSame(oldItem: TransactionListItem, newItem: TransactionListItem): Boolean =
+        when {
+            oldItem is TransactionListItem.GroupHeader && newItem is TransactionListItem.GroupHeader ->
+                oldItem.host == newItem.host
+            oldItem is TransactionListItem.TransactionItem && newItem is TransactionListItem.TransactionItem ->
+                oldItem.transaction.id == newItem.transaction.id
+            else -> false
+        }
+
+    override fun areContentsTheSame(oldItem: TransactionListItem, newItem: TransactionListItem): Boolean =
+        oldItem == newItem
+
+    override fun getChangePayload(oldItem: TransactionListItem, newItem: TransactionListItem) = Unit
 }

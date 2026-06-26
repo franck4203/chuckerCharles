@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:focusable="true"
+    android:padding="@dimen/chucker_base_grid">
+
+    <TextView
+        android:id="@+id/mockMethod"
+        android:layout_width="@dimen/chucker_item_size"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingEnd="@dimen/chucker_doub_grid"
+        android:textAppearance="@style/Chucker.TextAppearance.ListItem"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="RtlSymmetry"
+        tools:text="GET" />
+
+    <TextView
+        android:id="@+id/mockStatusCode"
+        android:layout_width="@dimen/chucker_item_size"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textAppearance="@style/Chucker.TextAppearance.ListItem"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/mockMethod"
+        tools:ignore="RtlSymmetry"
+        tools:text="200" />
+
+    <TextView
+        android:id="@+id/mockName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintEnd_toStartOf="@id/mockEnabled"
+        app:layout_constraintStart_toEndOf="@id/mockMethod"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Login response"
+        tools:visibility="visible" />
+
+    <TextView
+        android:id="@+id/mockUrlPattern"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textAppearance="@style/Chucker.TextAppearance.ListItem"
+        app:layout_constraintEnd_toStartOf="@id/mockEnabled"
+        app:layout_constraintStart_toEndOf="@id/mockMethod"
+        app:layout_constraintTop_toBottomOf="@id/mockName"
+        app:layout_goneMarginTop="0dp"
+        tools:text="/api/v1/users" />
+
+    <TextView
+        android:id="@+id/mockContentTypeLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        app:layout_constraintEnd_toStartOf="@id/mockEnabled"
+        app:layout_constraintStart_toEndOf="@id/mockMethod"
+        app:layout_constraintTop_toBottomOf="@id/mockUrlPattern"
+        tools:text="application/json" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/mockEnabled"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@id/mockDelete"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageButton
+        android:id="@+id/mockDelete"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/chucker_mock_delete"
+        android:src="@drawable/chucker_ic_delete_white"
+        android:tint="?android:attr/textColorSecondary"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/mockEnabled" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

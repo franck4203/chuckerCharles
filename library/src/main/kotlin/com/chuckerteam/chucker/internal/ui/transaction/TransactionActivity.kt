@@ -25,6 +25,7 @@ import com.chuckerteam.chucker.internal.support.TransactionDetailsSharable
 import com.chuckerteam.chucker.internal.support.shareAsFile
 import com.chuckerteam.chucker.internal.support.shareAsUtf8Text
 import com.chuckerteam.chucker.internal.ui.BaseChuckerActivity
+import com.chuckerteam.chucker.internal.ui.mock.MockResponseEditActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -121,6 +122,19 @@ internal class TransactionActivity : BaseChuckerActivity() {
                         ),
                     )
                 }
+            R.id.map_local -> {
+                val transaction = viewModel.transaction.value
+                if (transaction != null) {
+                    MockResponseEditActivity.startWithPrefill(
+                        context = this,
+                        urlPattern = transaction.path ?: transaction.url ?: "",
+                        statusCode = transaction.responseCode ?: 200,
+                        contentType = transaction.responseContentType,
+                        responseBody = transaction.responseBody,
+                    )
+                }
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
 
